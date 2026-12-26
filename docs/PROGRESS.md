@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 26 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Sisa Tahap 3: lisensi dan cara membagikannya.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Berikutnya: terbitkan repo di GitHub.
 
 ## Tahapan
 
@@ -38,7 +38,9 @@ Terakhir diperbarui: 26 Desember 2026
 
 - [x] Bungkus jadi `.app` Arm64 dengan `scripts/build-app.sh`
 - [x] Ikon
-- [ ] Tentukan lisensi project
+- [x] Lisensi: MIT
+- [x] README baru, wiki di `docs/wiki`, dan CI
+- [ ] Buat repo publik di GitHub, isi About, dan aktifkan wiki
 - [ ] Putuskan cara membagikan ke orang lain (lihat "Batasan yang diketahui")
 
 ## Peta project
@@ -50,6 +52,8 @@ Terakhir diperbarui: 26 Desember 2026
 | `tests/PPFApplierNET.Core.Tests` | Tes core |
 | `tests/PPFApplierNET.Tests` | Tes GUI tanpa layar |
 | `assets` | Ikon: `AppIcon.svg` sumbernya, `AppIcon.icns` yang dipakai macOS |
+| `docs/wiki` | Isi wiki GitHub, disalin otomatis setelah push |
+| `.github` | CI, sinkronisasi wiki, dan tombol Sponsor |
 | `scripts/build-app.sh` | Membuat `dist/PPFApplierNET.app` |
 | `tests/reference` | Kode C asli sebagai pembanding |
 

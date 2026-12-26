@@ -1,39 +1,63 @@
-# PPFApplierNET
+<p align="center">
+  <img src="assets/readme/banner.svg" width="100%" alt="PPFApplierNET: patch PlayStation disc images without touching the original. A PPF record writes three new bytes at offset 0x10.">
+</p>
 
-Aplikasi untuk memasang patch PPF (PlayStation Patch Format) ke image game. Ditulis dengan VB.NET dan Avalonia.
+<p align="center">
+  <a href="https://github.com/aldirafa/PPFApplierNET/actions/workflows/ci.yml"><img src="https://github.com/aldirafa/PPFApplierNET/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/macOS_14+-Apple_Silicon-2B4C7E" alt="Platform: macOS 14 or later on Apple Silicon">
+  <a href="https://github.com/aldirafa/PPFApplierNET/wiki"><img src="https://img.shields.io/badge/docs-wiki-2B4C7E" alt="Wiki"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2B4C7E" alt="License: MIT"></a>
+  <a href="https://ko-fi.com/Y0F020WAJC"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
+</p>
 
-**Status:** sudah bisa dipakai di Mac Apple Silicon, belum ada rilis publik. Lihat [docs/PROGRESS.md](docs/PROGRESS.md).
+PPFApplierNET applies PPF (PlayStation Patch Format) files, such as fan translations and mods, to `.bin`, `.iso` and `.img` disc images. Choose the image and the patch, and it writes a new, patched file next to the original.
 
-## Menjalankan
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/window-dark.png">
+    <img src="assets/readme/window-light.png" width="580" alt="The app window with a disc image, a patch, the patch description and the output name filled in">
+  </picture>
+</p>
 
-Butuh .NET SDK 11.
+The interface is in Indonesian. The [wiki](https://github.com/aldirafa/PPFApplierNET/wiki/Using-the-App) explains every button in English.
 
-```bash
-dotnet run --project src/PPFApplierNET
-```
+## What it does
 
-## Membuat aplikasi macOS
+- **Keeps your original safe.** The result is always a new file, and it only appears once every change is written.
+- **Reads PPF 1.0, 2.0 and 3.0**, and shows the patch description before you apply it.
+- **Warns about a mismatch** when the patch carries a size or block check, and lets you decide whether to continue.
+- **Undoes a patch** when a PPF 3.0 file includes undo data.
+- **Refuses damaged patches** before writing anything.
+
+## Get the app
+
+There is no download yet, so build it yourself. You need a Mac with Apple Silicon and the [.NET 11 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 ./scripts/build-app.sh
 ```
 
-Hasilnya `dist/PPFApplierNET.app`, untuk Apple Silicon dengan macOS 14 atau lebih baru. Versinya diatur lewat `<Version>` di `src/PPFApplierNET/PPFApplierNET.vbproj`.
+This creates `dist/PPFApplierNET.app`. Drag it to Applications and open it. The app includes .NET, so the SDK is only needed for building.
 
-## Menjalankan tes
+## Tested against the original
 
-Tes pembanding juga butuh compiler C (`cc`, dari Xcode Command Line Tools).
+The patching code is a VB.NET port of ApplyPPF3.c. The tests compile that C code and check that both produce identical files, byte for byte. The same comparison passed on a real 541 MB game with two PPF 3.0 patches of more than 700,000 changes each.
 
 ```bash
 dotnet test
 ```
 
-## Dokumentasi
+The comparison tests need a C compiler and are skipped without one.
 
-- [Progress dan keputusan](docs/PROGRESS.md)
-- [Format file PPF](docs/FORMAT-PPF.md)
+## Limits
 
-## Kredit
+- Real-game testing covers PPF 3.0 only. PPF 1.0, PPF 2.0 and undo are tested with generated patches.
+- `.cue` files are not updated. See [Playing the result](https://github.com/aldirafa/PPFApplierNET/wiki/Using-the-App#playing-the-result).
+- The app is not notarized by Apple, so macOS blocks a copy downloaded from the internet.
 
-- Algoritma diport dari ApplyPPF3.c karya Icarus/Paradox, dengan dukungan big endian oleh Hu Kares.
-- Idenya dari [PPFApplier](https://github.com/victoraldecoa/PPFApplier) karya Victor Maia Aldecoa.
+## Credits
+
+- Icarus/Paradox wrote ApplyPPF3.c, and Hu Kares added its big-endian support. A copy with one memory fix is in [`tests/reference`](tests/reference) for the comparison tests.
+- [PPFApplier](https://github.com/victoraldecoa/PPFApplier) by Victor Maia Aldecoa is the Intel Mac app that inspired this one.
+
+Released under the [MIT license](LICENSE). Project notes, in Indonesian: [progress](docs/PROGRESS.md) and [file format](docs/FORMAT-PPF.md).
