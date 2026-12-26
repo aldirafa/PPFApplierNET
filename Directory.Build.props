@@ -1,0 +1,8 @@
+<Project>
+  <!-- Berlaku untuk semua project: cegah konversi tipe diam-diam ala VB klasik. -->
+  <PropertyGroup>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+</Project>

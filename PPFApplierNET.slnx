@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PPFApplierNET.Core/PPFApplierNET.Core.vbproj" />
+    <Project Path="src/PPFApplierNET/PPFApplierNET.vbproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PPFApplierNET.Core.Tests/PPFApplierNET.Core.Tests.vbproj" />
+  </Folder>
+</Solution>
