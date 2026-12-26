@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 26 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Berikutnya: terbitkan repo di GitHub.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). Berikutnya: coba manual lewat jendela, lalu rilis pertama.
 
 ## Tahapan
 
@@ -40,7 +40,8 @@ Terakhir diperbarui: 26 Desember 2026
 - [x] Ikon
 - [x] Lisensi: MIT
 - [x] README baru, wiki di `docs/wiki`, dan CI
-- [ ] Buat repo publik di GitHub, isi About, dan aktifkan wiki
+- [x] Repo publik di GitHub, About, dan wiki
+- [ ] Rilis pertama (v0.1.0) di GitHub
 - [ ] Putuskan cara membagikan ke orang lain (lihat "Batasan yang diketahui")
 
 ## Peta project
