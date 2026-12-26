@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 26 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. Berikutnya Tahap 3, rilis.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Sisa Tahap 3: lisensi dan cara membagikannya.
 
 ## Tahapan
 
@@ -31,13 +31,15 @@ Terakhir diperbarui: 26 Desember 2026
 - [x] Progress bar dan tombol Hentikan
 - [x] Undo
 - [x] Tes otomatis untuk alur jendela
-- [ ] Coba manual: dialog pilih file, tarik file ke jendela, dan Buka folder
+- [x] Dialog pilih file terbuka dan menyaring jenis file
+- [ ] Coba manual: pilih file sampai selesai, tarik file ke jendela, dan Buka folder
 
-### Tahap 3: Rilis (belum)
+### Tahap 3: Rilis (sedang jalan)
 
-- [ ] Bungkus jadi `.app` Arm64
-- [ ] Ikon
+- [x] Bungkus jadi `.app` Arm64 dengan `scripts/build-app.sh`
+- [x] Ikon
 - [ ] Tentukan lisensi project
+- [ ] Putuskan cara membagikan ke orang lain (lihat "Batasan yang diketahui")
 
 ## Peta project
 
@@ -47,6 +49,8 @@ Terakhir diperbarui: 26 Desember 2026
 | `src/PPFApplierNET` | Aplikasi GUI |
 | `tests/PPFApplierNET.Core.Tests` | Tes core |
 | `tests/PPFApplierNET.Tests` | Tes GUI tanpa layar |
+| `assets` | Ikon: `AppIcon.svg` sumbernya, `AppIcon.icns` yang dipakai macOS |
+| `scripts/build-app.sh` | Membuat `dist/PPFApplierNET.app` |
 | `tests/reference` | Kode C asli sebagai pembanding |
 
 Di dalam Core:
@@ -86,6 +90,7 @@ Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz
 | Saat undo, blok validasi dicek pada hasilnya | Blok itu berasal dari image asli, bukan yang sudah di-patch |
 | Nama hasil otomatis `Nama (patched)` dan bisa diganti | Bisa langsung jalan dan tidak bentrok dengan file lain |
 | Teks aplikasi berbahasa Indonesia | Pilihan awal, bisa diganti |
+| Runtime .NET ikut dibungkus di `.app` | Pengguna tidak perlu memasang .NET. Gantinya, ukurannya sekitar 109 MB |
 | Core dipisah dari GUI | Bisa dites tanpa membuka jendela |
 
 ## Bug kode C asli yang tidak ikut diport
@@ -100,4 +105,6 @@ Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz
 - Undo berjalan dari record pertama ke terakhir, sama seperti versi C. Kalau ada record yang bertumpuk, hasilnya bisa tidak kembali persis ke asli.
 - File `.cue` tidak ikut dibuat. Isinya menyebut nama `.bin` lama, jadi perlu disalin dan diubah sendiri untuk file hasil.
 - Penyalinan image di awal belum bisa dihentikan di tengah; tombol Hentikan berlaku setelah penyalinan selesai.
+- `.app` hanya ditandatangani ad hoc dan belum dinotarisasi Apple. Di Mac sendiri langsung jalan, tapi di Mac orang lain akan ditahan Gatekeeper setelah diunduh. Solusi resminya butuh akun Apple Developer berbayar.
+- `.app` hanya untuk Apple Silicon, minimal macOS 14.
 - Undo tidak mengecilkan image yang sempat membesar karena patch.

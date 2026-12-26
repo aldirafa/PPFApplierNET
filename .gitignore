@@ -491,3 +491,6 @@ $RECYCLE.BIN/
 *.img
 *.bin
 *.ppf
+
+# Hasil scripts/build-app.sh
+dist/
