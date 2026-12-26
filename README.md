@@ -1,12 +1,20 @@
 # PPFApplierNET
 
-Aplikasi untuk memasang patch PPF (PlayStation Patch Format) ke image game. Ditulis dengan VB.NET, dan nantinya memakai GUI Avalonia.
+Aplikasi untuk memasang patch PPF (PlayStation Patch Format) ke image game. Ditulis dengan VB.NET dan Avalonia.
 
-**Status:** core selesai, GUI belum ada. Lihat [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status:** core dan GUI jalan, belum ada paket rilis. Lihat [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Menjalankan
+
+Butuh .NET SDK 11.
+
+```bash
+dotnet run --project src/PPFApplierNET
+```
 
 ## Menjalankan tes
 
-Butuh .NET SDK 11. Tes pembanding juga butuh compiler C (`cc`, dari Xcode Command Line Tools).
+Tes pembanding juga butuh compiler C (`cc`, dari Xcode Command Line Tools).
 
 ```bash
 dotnet test

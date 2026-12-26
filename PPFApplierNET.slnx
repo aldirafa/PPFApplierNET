@@ -5,5 +5,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PPFApplierNET.Core.Tests/PPFApplierNET.Core.Tests.vbproj" />
+    <Project Path="tests/PPFApplierNET.Tests/PPFApplierNET.Tests.vbproj" />
   </Folder>
 </Solution>

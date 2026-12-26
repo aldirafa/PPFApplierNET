@@ -1,0 +1,120 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:PPFApplierNET"
+        x:Class="PPFApplierNET.MainWindow"
+        x:DataType="local:MainViewModel"
+        Title="PPFApplierNET"
+        Width="580" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundListLowBrush}" />
+    </Style>
+    <!-- Garis kiri berwarna membedakan jenis pesan di tema terang maupun gelap. -->
+    <Style Selector="Border.message">
+      <Setter Property="BorderThickness" Value="4,0,0,0" />
+    </Style>
+    <Style Selector="Border.error"><Setter Property="BorderBrush" Value="#D13438" /></Style>
+    <Style Selector="Border.warning"><Setter Property="BorderBrush" Value="#E08A00" /></Style>
+    <Style Selector="Border.success"><Setter Property="BorderBrush" Value="#2E9E4F" /></Style>
+  </Window.Styles>
+
+  <StackPanel Margin="24" Spacing="18">
+
+    <StackPanel Spacing="18" IsEnabled="{Binding IsIdle}">
+      <StackPanel>
+        <TextBlock Classes="label" Text="{Binding ImageLabel}" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="ImageBox" IsReadOnly="True" Text="{Binding ImageName, Mode=OneWay}" ToolTip.Tip="{Binding ImagePath}"
+                   PlaceholderText="Pilih atau tarik file .bin, .iso, atau .img ke sini" />
+          <Button Grid.Column="1" x:Name="ImageButton" Content="Pilih…" Click="OnPickImage"
+                  AutomationProperties.Name="Pilih image" />
+        </Grid>
+      </StackPanel>
+
+      <StackPanel>
+        <TextBlock Classes="label" Text="Patch" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="PatchBox" IsReadOnly="True" Text="{Binding PatchName, Mode=OneWay}" ToolTip.Tip="{Binding PatchPath}"
+                   PlaceholderText="Pilih atau tarik file .ppf ke sini" />
+          <Button Grid.Column="1" x:Name="PatchButton" Content="Pilih…" Click="OnPickPatch"
+                  AutomationProperties.Name="Pilih patch" />
+        </Grid>
+      </StackPanel>
+
+      <Border x:Name="PatchInfo" Classes="panel"
+              IsVisible="{Binding PatchTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Text="{Binding PatchDescription}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{Binding PatchTitle}" Opacity="0.7" />
+          </Grid>
+          <ScrollViewer MaxHeight="140" HorizontalScrollBarVisibility="Auto"
+                        IsVisible="{Binding PatchFileId, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <SelectableTextBlock Text="{Binding PatchFileId}" FontFamily="Menlo, Consolas, monospace" FontSize="12" />
+          </ScrollViewer>
+          <CheckBox x:Name="UndoBox" IsVisible="{Binding CanUndo}" IsChecked="{Binding IsUndo}"
+                    Content="Kembalikan image yang sudah di-patch ke versi asli" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel>
+        <TextBlock Classes="label" Text="Simpan hasil sebagai" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="OutputBox" Text="{Binding OutputName}"
+                   PlaceholderText="Terisi otomatis setelah image dipilih" />
+          <Button Grid.Column="1" x:Name="FolderButton" Content="Folder…" Click="OnPickFolder"
+                  AutomationProperties.Name="Pilih folder hasil" />
+        </Grid>
+        <TextBlock Margin="0,6,0,0" FontSize="12" Opacity="0.7" TextTrimming="PrefixCharacterEllipsis"
+                   Text="{Binding OutputFolder, StringFormat='Di folder: {0}'}" ToolTip.Tip="{Binding OutputFolder}"
+                   IsVisible="{Binding OutputFolder, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock Margin="0,2,0,0" FontSize="12" Opacity="0.7" Text="File image yang kamu pilih tidak akan diubah." />
+      </StackPanel>
+    </StackPanel>
+
+    <Border x:Name="WarningPanel" Classes="panel message warning"
+            IsVisible="{Binding WarningText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <StackPanel Spacing="8">
+        <TextBlock FontWeight="SemiBold" Text="Patch ini sepertinya bukan untuk image itu" />
+        <TextBlock Text="{Binding WarningText}" TextWrapping="Wrap" />
+        <TextBlock Text="Kalau dilanjutkan, game hasilnya bisa saja tidak jalan." TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="DismissButton" Content="Jangan lanjut" Click="OnDismiss" />
+          <Button x:Name="ForceButton" Content="Tetap lanjutkan" Click="OnForce" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="ErrorPanel" Classes="panel message error"
+            IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+    </Border>
+
+    <Border x:Name="SuccessPanel" Classes="panel message success"
+            IsVisible="{Binding SuccessText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock Text="{Binding SuccessText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="Buka folder" Click="OnOpenFolder" />
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+      <StackPanel IsVisible="{Binding IsBusy}" Spacing="6" VerticalAlignment="Center">
+        <TextBlock Text="{Binding ProgressText}" />
+        <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" IsIndeterminate="{Binding IsCopying}" />
+      </StackPanel>
+      <Button Grid.Column="1" x:Name="CancelButton" Content="Hentikan" Click="OnCancel" IsVisible="{Binding IsBusy}" />
+      <Button Grid.Column="1" x:Name="StartButton" Classes="accent" Content="{Binding StartText}" Click="OnStart"
+              IsDefault="True" IsVisible="{Binding IsIdle}" IsEnabled="{Binding CanStart}" />
+    </Grid>
+  </StackPanel>
+</Window>

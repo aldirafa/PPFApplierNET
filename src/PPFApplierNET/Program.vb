@@ -1,7 +1,8 @@
-Imports System
+Imports Avalonia
 
-Module Program
-    Sub Main(args As String())
-        Console.WriteLine("Hello World!")
+Public Module Program
+    <STAThread>
+    Public Sub Main(args As String())
+        AppBuilder.Configure(Of App)().UsePlatformDetect().StartWithClassicDesktopLifetime(args)
     End Sub
 End Module

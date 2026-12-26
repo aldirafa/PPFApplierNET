@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 26 Desember 2026
 
-**Posisi sekarang:** Tahap 1 selesai. Berikutnya Tahap 2, GUI Avalonia.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. Berikutnya Tahap 3, rilis.
 
 ## Tahapan
 
@@ -20,16 +20,18 @@ Terakhir diperbarui: 26 Desember 2026
 - [x] Validasi ukuran, blok 1024 byte, dan patch rusak
 - [x] Laporan progress dan pembatalan
 - [x] Hasil sama byte per byte dengan kode C asli (memakai patch buatan)
-- [ ] Coba dengan image dan patch game sungguhan
+- [x] Coba dengan image dan patch game sungguhan (lihat "Uji game sungguhan")
 
-### Tahap 2: GUI Avalonia (belum)
+### Tahap 2: GUI Avalonia (selesai)
 
-- [ ] Pasang Avalonia di `src/PPFApplierNET` (sekarang masih Hello World)
-- [ ] Pilih image, patch, dan lokasi hasil
-- [ ] Tampilkan info patch: versi, deskripsi, file_id.diz
-- [ ] Jelaskan peringatan, lalu beri pilihan lanjut atau batal
-- [ ] Progress bar dan tombol batal
-- [ ] Undo
+- [x] Pasang Avalonia 12.2.2 di `src/PPFApplierNET`
+- [x] Pilih image, patch, dan lokasi hasil
+- [x] Tampilkan info patch: versi, deskripsi, file_id.diz
+- [x] Jelaskan peringatan, lalu beri pilihan lanjut atau batal
+- [x] Progress bar dan tombol Hentikan
+- [x] Undo
+- [x] Tes otomatis untuk alur jendela
+- [ ] Coba manual: dialog pilih file, tarik file ke jendela, dan Buka folder
 
 ### Tahap 3: Rilis (belum)
 
@@ -42,8 +44,9 @@ Terakhir diperbarui: 26 Desember 2026
 | Lokasi | Isi |
 |---|---|
 | `src/PPFApplierNET.Core` | Logika patch, tanpa GUI |
-| `src/PPFApplierNET` | Aplikasi, calon GUI |
-| `tests/PPFApplierNET.Core.Tests` | Tes otomatis |
+| `src/PPFApplierNET` | Aplikasi GUI |
+| `tests/PPFApplierNET.Core.Tests` | Tes core |
+| `tests/PPFApplierNET.Tests` | Tes GUI tanpa layar |
 | `tests/reference` | Kode C asli sebagai pembanding |
 
 Di dalam Core:
@@ -51,6 +54,26 @@ Di dalam Core:
 - `PpfPatch.vb` membaca file patch.
 - `PpfApplier.vb` berisi `Check`, `Apply`, dan `Undo`.
 - `PpfTypes.vb` berisi tipe data, peringatan, dan jenis error.
+
+Di dalam aplikasi:
+
+- `MainWindow.axaml` berisi tampilan.
+- `MainWindow.axaml.vb` menghubungkan tombol, dialog file, dan drag-and-drop.
+- `MainViewModel.vb` berisi perilaku dan teks pesan, tanpa menyentuh kontrol.
+
+## Uji game sungguhan
+
+26 Desember 2026, memakai Final Fantasy Tactics (541 MB) dan dua patch PPF3 dari The Lion War of the Lions 1.02:
+
+| Patch | Record | Waktu VB.NET | Hasil dibanding kode C |
+|---|---|---|---|
+| Patch utama | 742.036 | sekitar 3 detik | Sama persis |
+| TLW_Movies | 731.071 | sekitar 3 detik | Sama persis |
+| Utama, lalu TLW_Movies | keduanya | sekitar 7 detik | Sama persis |
+
+Hasil gabungan juga sama persis dengan salinan yang sebelumnya di-patch di luar project ini.
+
+Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz, dan undo. Kedua patch di atas tidak memakainya. Hasilnya juga belum dimainkan di emulator.
 
 ## Keputusan
 
@@ -61,6 +84,8 @@ Di dalam Core:
 | Seluruh patch dibaca dulu sebelum menulis | Patch rusak ketahuan sejak awal |
 | Patch tidak cocok ditolak, kecuali `ignoreWarnings:=True` | Pengganti pertanyaan "continue? (y/n)" yang tidak terlihat di GUI |
 | Saat undo, blok validasi dicek pada hasilnya | Blok itu berasal dari image asli, bukan yang sudah di-patch |
+| Nama hasil otomatis `Nama (patched)` dan bisa diganti | Bisa langsung jalan dan tidak bentrok dengan file lain |
+| Teks aplikasi berbahasa Indonesia | Pilihan awal, bisa diganti |
 | Core dipisah dari GUI | Bisa dites tanpa membuka jendela |
 
 ## Bug kode C asli yang tidak ikut diport
@@ -73,4 +98,6 @@ Di dalam Core:
 ## Batasan yang diketahui
 
 - Undo berjalan dari record pertama ke terakhir, sama seperti versi C. Kalau ada record yang bertumpuk, hasilnya bisa tidak kembali persis ke asli.
+- File `.cue` tidak ikut dibuat. Isinya menyebut nama `.bin` lama, jadi perlu disalin dan diubah sendiri untuk file hasil.
+- Penyalinan image di awal belum bisa dihentikan di tengah; tombol Hentikan berlaku setelah penyalinan selesai.
 - Undo tidak mengecilkan image yang sempat membesar karena patch.
