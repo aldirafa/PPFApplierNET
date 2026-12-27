@@ -33,8 +33,16 @@ If warnings = PpfWarnings.None Then
 End If
 ```
 
-- `Apply` and `Undo` throw `PpfValidationException` on a mismatch, unless `ignoreWarnings` is `True`.
+To apply several patches in order, and create a `.cue` file for the result:
+
+```vb
+PpfApplier.Apply("game.bin", {"first.ppf", "second.ppf"}, "game (patched).bin", acceptedPatches:={})
+Dim cue = CueSheet.CreateFor("game.bin", "game (patched).bin")
+```
+
+- `Apply` and `Undo` throw `PpfValidationException` on a mismatch, unless `ignoreWarnings` is `True`. With several patches, list the ones to apply anyway in `acceptedPatches`.
 - Damaged patches throw `PpfFormatException`.
+- Both exceptions name the patch in `PatchPath`.
 - An existing output file is never overwritten.
 - Both methods accept an `IProgress(Of Double)` and a `CancellationToken`.
 

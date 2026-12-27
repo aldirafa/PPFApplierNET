@@ -60,7 +60,12 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundleVersion</key>
     <string>$PLIST_VERSION</string>
     <key>CFBundleDevelopmentRegion</key>
-    <string>id</string>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>id</string>
+    </array>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>

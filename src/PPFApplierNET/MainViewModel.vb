@@ -5,7 +5,7 @@ Imports PPFApplierNET.Core
 
 ''' <summary>
 ''' Isi dan perilaku jendela utama, tanpa menyentuh kontrol apa pun supaya bisa dites.
-''' MainWindow.axaml menampilkan properti di sini lewat binding.
+''' MainWindow.axaml menampilkan properti di sini lewat binding. Teksnya ada di Texts.
 ''' </summary>
 Public Class MainViewModel
     Implements INotifyPropertyChanged
@@ -15,23 +15,20 @@ Public Class MainViewModel
     Private _outputName As String = ""
     Private _isUndo As Boolean
     Private _cancellation As CancellationTokenSource
+    ''' <summary>Patch yang sedang ditanyakan, dan yang sudah disetujui pengguna walau tidak cocok.</summary>
+    Private _mismatchedPatch As String
+    Private ReadOnly _acceptedPatches As New HashSet(Of String)
 
+    ' --- Pilihan pengguna ---
     Public Property ImagePath As String = ""
-    Public Property PatchPath As String = ""
+    Public Property Patches As IReadOnlyList(Of PatchItem) = Array.Empty(Of PatchItem)()
+    Public Property OutputFolder As String = ""
 
     Public ReadOnly Property ImageName As String
         Get
             Return Path.GetFileName(ImagePath)
         End Get
     End Property
-
-    Public ReadOnly Property PatchName As String
-        Get
-            Return Path.GetFileName(PatchPath)
-        End Get
-    End Property
-
-    Public Property OutputFolder As String = ""
 
     Public Property OutputName As String
         Get
@@ -53,12 +50,6 @@ Public Class MainViewModel
         End Get
     End Property
 
-    ' --- Info patch ---
-    Public Property PatchTitle As String = ""
-    Public Property PatchDescription As String = ""
-    Public Property PatchFileId As String = ""
-    Public Property CanUndo As Boolean
-
     ''' <summary>True = kembalikan image ke asli, False = pasang patch.</summary>
     Public Property IsUndo As Boolean
         Get
@@ -73,12 +64,58 @@ Public Class MainViewModel
         End Set
     End Property
 
+    ' --- Keadaan tampilan ---
+    Public ReadOnly Property HasPatches As Boolean
+        Get
+            Return Patches.Count > 0
+        End Get
+    End Property
+
+    Public ReadOnly Property HasSeveralPatches As Boolean
+        Get
+            Return Patches.Count > 1
+        End Get
+    End Property
+
+    ''' <summary>Undo hanya untuk satu patch yang membawa data undo.</summary>
+    Public ReadOnly Property CanUndo As Boolean
+        Get
+            Return Patches.Count = 1 AndAlso Patches(0).HasUndo
+        End Get
+    End Property
+
+    Public ReadOnly Property ImageLabel As String
+        Get
+            Return If(IsUndo, Texts.PatchedImageLabel, Texts.ImageLabel)
+        End Get
+    End Property
+
+    Public ReadOnly Property OutputFolderText As String
+        Get
+            Return If(OutputFolder = "", "", Texts.InFolder(OutputFolder))
+        End Get
+    End Property
+
+    Public ReadOnly Property StartText As String
+        Get
+            If IsUndo Then Return Texts.Undo
+            Return If(HasSeveralPatches, Texts.ApplyMany(Patches.Count), Texts.Apply)
+        End Get
+    End Property
+
+    Public ReadOnly Property ProgressText As String
+        Get
+            Return If(IsCopying, Texts.Copying, Texts.Writing(ProgressPercent))
+        End Get
+    End Property
+
     ' --- Proses dan hasil ---
     Public Property ProgressPercent As Double
     ''' <summary>Penyalinan image belum punya persentase, jadi progress bar bergerak terus.</summary>
     Public Property IsCopying As Boolean
     Public Property ErrorText As String = ""
     Public Property SuccessText As String = ""
+    Public Property WarningTitle As String = ""
     Public Property WarningText As String = ""
 
     Public ReadOnly Property IsBusy As Boolean
@@ -95,70 +132,54 @@ Public Class MainViewModel
 
     Public ReadOnly Property CanStart As Boolean
         Get
-            Return IsIdle AndAlso WarningText = "" AndAlso ImagePath <> "" AndAlso
-                PatchTitle <> "" AndAlso OutputPath <> ""
+            Return IsIdle AndAlso WarningText = "" AndAlso ImagePath <> "" AndAlso HasPatches AndAlso OutputPath <> ""
         End Get
     End Property
 
-    Public ReadOnly Property ImageLabel As String
-        Get
-            Return If(IsUndo, "Image yang sudah di-patch", "Image game")
-        End Get
-    End Property
-
-    Public ReadOnly Property StartText As String
-        Get
-            Return If(IsUndo, "Kembalikan ke asli", "Pasang patch")
-        End Get
-    End Property
-
-    Public ReadOnly Property ProgressText As String
-        Get
-            Return If(IsCopying, "Menyiapkan salinan image…", $"Menulis perubahan… {ProgressPercent:0}%")
-        End Get
-    End Property
-
+    ' --- Memilih file ---
     Public Sub SetImage(path As String)
         If IsBusy Then Return
         ClearMessages()
-        If IO.Path.GetExtension(path).Equals(".cue", StringComparison.OrdinalIgnoreCase) Then
-            ErrorText = "File .cue hanya daftar isi. Pilih file .bin pasangannya."
-        Else
-            ImagePath = path
-            SuggestOutput()
-        End If
+        UseImage(path)
         Refresh()
     End Sub
 
-    Public Sub SetPatch(path As String)
+    Public Sub AddPatches(paths As IEnumerable(Of String))
         If IsBusy Then Return
         ClearMessages()
-        PatchPath = path
-        PatchTitle = ""
-        PatchDescription = ""
-        PatchFileId = ""
-        CanUndo = False
-        Try
-            Using patch As New PpfPatch(path)
-                PatchTitle = $"PPF {CInt(patch.Version)}.0"
-                PatchDescription = If(patch.Description = "", "Tanpa deskripsi", patch.Description)
-                PatchFileId = If(patch.FileId, "").Trim()
-                CanUndo = patch.HasUndo
-            End Using
-        Catch ex As Exception When IsExpected(ex)
-            ErrorText = Describe(ex)
-        End Try
-        If Not CanUndo Then IsUndo = False
+        For Each path In paths
+            AddPatch(path)
+        Next
         Refresh()
     End Sub
 
-    ''' <summary>File yang di-drop: .ppf jadi patch, lainnya jadi image.</summary>
-    Public Sub SetDroppedFile(path As String)
-        If IO.Path.GetExtension(path).Equals(".ppf", StringComparison.OrdinalIgnoreCase) Then
-            SetPatch(path)
-        Else
-            SetImage(path)
-        End If
+    ''' <summary>File yang ditarik ke jendela: .ppf jadi patch, lainnya jadi image.</summary>
+    Public Sub AddDroppedFiles(paths As IEnumerable(Of String))
+        If IsBusy Then Return
+        ClearMessages()
+        For Each path In paths
+            If HasExtension(path, ".ppf") Then AddPatch(path) Else UseImage(path)
+        Next
+        Refresh()
+    End Sub
+
+    ''' <param name="steps">-1 untuk naik, 1 untuk turun.</param>
+    Public Sub MovePatch(item As PatchItem, steps As Integer)
+        Dim target = item.Number - 1 + steps
+        If IsBusy OrElse target < 0 OrElse target >= Patches.Count Then Return
+        ClearMessages()
+        Dim items = Patches.ToList()
+        items.Remove(item)
+        items.Insert(target, item)
+        UsePatches(items)
+        Refresh()
+    End Sub
+
+    Public Sub RemovePatch(item As PatchItem)
+        If IsBusy Then Return
+        ClearMessages()
+        UsePatches(Patches.Where(Function(other) other IsNot item))
+        Refresh()
     End Sub
 
     Public Sub SetOutputFolder(folder As String)
@@ -168,13 +189,28 @@ Public Class MainViewModel
         Refresh()
     End Sub
 
-    ''' <param name="ignoreWarnings">True setelah pengguna membaca peringatan dan memilih lanjut.</param>
-    Public Async Function StartAsync(Optional ignoreWarnings As Boolean = False) As Task
-        If IsBusy OrElse (Not ignoreWarnings AndAlso Not CanStart) Then Return
+    ' --- Menjalankan ---
+    Public Async Function StartAsync() As Task
+        If Not CanStart Then Return
+        _acceptedPatches.Clear()
+        Await RunAsync()
+    End Function
+
+    ''' <summary>Lanjut walau patch yang ditanyakan tidak cocok. Patch lain tetap diperiksa.</summary>
+    Public Async Function ContinueAnywayAsync() As Task
+        If IsBusy OrElse _mismatchedPatch Is Nothing Then Return
+        _acceptedPatches.Add(_mismatchedPatch)
+        Await RunAsync()
+    End Function
+
+    Private Async Function RunAsync() As Task
+        Dim accepted = _acceptedPatches.ToArray()
         ClearMessages()
+        _acceptedPatches.UnionWith(accepted)
+
         Dim output = OutputPath
         If File.Exists(output) Then
-            ErrorText = "File hasil sudah ada. Ganti namanya dulu supaya tidak tertimpa."
+            ErrorText = Texts.OutputExists
             Refresh()
             Return
         End If
@@ -196,21 +232,24 @@ Public Class MainViewModel
 
         Try
             Dim image = ImagePath
-            Dim patch = PatchPath
+            Dim paths = Patches.Select(Function(item) item.FilePath).ToArray()
             Dim undoing = IsUndo
-            Await Task.Run(
-                Sub()
+            Dim cueText = Await Task.Run(
+                Function()
                     If undoing Then
-                        PpfApplier.Undo(image, patch, output, ignoreWarnings, progress, source.Token)
+                        PpfApplier.Undo(image, paths(0), output, accepted.Contains(paths(0)), progress, source.Token)
                     Else
-                        PpfApplier.Apply(image, patch, output, ignoreWarnings, progress, source.Token)
+                        PpfApplier.Apply(image, paths, output, accepted, progress, source.Token)
                     End If
-                End Sub)
-            SuccessText = $"Selesai! Hasilnya: {Path.GetFileName(output)}"
+                    Return CreateCue(image, output)
+                End Function)
+            SuccessText = Texts.Done(Path.GetFileName(output)) & If(cueText = "", "", Environment.NewLine & cueText)
         Catch ex As OperationCanceledException
-            ErrorText = "Dihentikan. Tidak ada file yang dibuat."
+            ErrorText = Texts.Stopped
         Catch ex As PpfValidationException
-            WarningText = Describe(ex.Warnings, undoing:=IsUndo)
+            _mismatchedPatch = ex.PatchPath
+            WarningTitle = Texts.MismatchTitle(Path.GetFileName(ex.PatchPath))
+            WarningText = Texts.Mismatch(ex.Warnings, IsUndo)
         Catch ex As Exception When IsExpected(ex)
             ErrorText = Describe(ex)
         Finally
@@ -225,8 +264,55 @@ Public Class MainViewModel
     End Sub
 
     Public Sub DismissWarning()
-        WarningText = ""
+        ClearMessages()
         Refresh()
+    End Sub
+
+    ''' <summary>Hasil patch sudah jadi, jadi masalah pada .cue cukup diberitahukan.</summary>
+    Private Shared Function CreateCue(imagePath As String, outputPath As String) As String
+        Try
+            Return Texts.Cue(CueSheet.CreateFor(imagePath, outputPath))
+        Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException
+            Return Texts.CueFailed
+        End Try
+    End Function
+
+    Private Sub UseImage(path As String)
+        If HasExtension(path, ".cue") Then
+            AddError(Texts.CueIsNotImage)
+        Else
+            ImagePath = path
+            SuggestOutput()
+        End If
+    End Sub
+
+    Private Sub AddPatch(path As String)
+        If Patches.Any(Function(item) item.FilePath = path) Then
+            AddError(Texts.AlreadyListed(IO.Path.GetFileName(path)))
+            Return
+        End If
+        Try
+            UsePatches(Patches.Append(New PatchItem(path)))
+        Catch ex As PpfFormatException
+            AddError(Texts.DamagedPatch(IO.Path.GetFileName(path)))
+        Catch ex As Exception When IsExpected(ex)
+            AddError(Describe(ex))
+        End Try
+    End Sub
+
+    Private Sub UsePatches(items As IEnumerable(Of PatchItem))
+        ' Daftar baru setiap kali, supaya tampilannya ikut digambar ulang.
+        Dim list = items.ToArray()
+        For i = 0 To list.Length - 1
+            list(i).Number = i + 1
+            list(i).CanMoveUp = i > 0
+            list(i).CanMoveDown = i < list.Length - 1
+        Next
+        Patches = list
+        If IsUndo AndAlso Not CanUndo Then
+            _isUndo = False
+            SuggestOutput()
+        End If
     End Sub
 
     Private Sub SuggestOutput()
@@ -238,27 +324,38 @@ Public Class MainViewModel
     ''' <summary>Nama yang belum dipakai, misalnya "Game (patched).bin" lalu "Game (patched 2).bin".</summary>
     Private Function SuggestName(folder As String) As String
         Dim name = Path.GetFileNameWithoutExtension(ImagePath)
-        Dim extension = Path.GetExtension(ImagePath)
         Dim suffix = If(IsUndo, "original", "patched")
-        Dim candidate = $"{name} ({suffix}){extension}"
+        Dim candidate = $"{name} ({suffix})"
         Dim number = 2
-        While File.Exists(Path.Combine(folder, candidate))
-            candidate = $"{name} ({suffix} {number}){extension}"
+        While {Path.GetExtension(ImagePath), ".cue"}.Any(
+            Function(extension) File.Exists(Path.Combine(folder, candidate & extension)))
+            candidate = $"{name} ({suffix} {number})"
             number += 1
         End While
-        Return candidate
+        Return candidate & Path.GetExtension(ImagePath)
     End Function
+
+    Private Sub AddError(message As String)
+        ErrorText = If(ErrorText = "", message, ErrorText & Environment.NewLine & message)
+    End Sub
 
     Private Sub ClearMessages()
         ErrorText = ""
         SuccessText = ""
+        WarningTitle = ""
         WarningText = ""
+        _mismatchedPatch = Nothing
+        _acceptedPatches.Clear()
     End Sub
 
     ''' <summary>Nama properti kosong berarti "semua properti mungkin berubah".</summary>
     Private Sub Refresh()
         RaiseEvent PropertyChanged(Me, New PropertyChangedEventArgs(""))
     End Sub
+
+    Private Shared Function HasExtension(path As String, extension As String) As Boolean
+        Return IO.Path.GetExtension(path).Equals(extension, StringComparison.OrdinalIgnoreCase)
+    End Function
 
     ''' <summary>Hanya error yang wajar terjadi. Error lain dibiarkan supaya bug tidak tersembunyi.</summary>
     Private Shared Function IsExpected(ex As Exception) As Boolean
@@ -267,21 +364,11 @@ Public Class MainViewModel
     End Function
 
     Private Shared Function Describe(ex As Exception) As String
-        If TypeOf ex Is PpfFormatException Then Return "File patch ini rusak, tidak lengkap, atau bukan PPF."
-        If TypeOf ex Is FileNotFoundException Then Return "File tidak ditemukan. Mungkin sudah dipindah atau dihapus."
-        If TypeOf ex Is DirectoryNotFoundException Then Return "Folder tidak ditemukan. Periksa lokasi hasilnya."
-        If TypeOf ex Is UnauthorizedAccessException Then Return "Tidak ada izin membaca atau menulis di lokasi itu."
-        Return $"Gagal membaca atau menulis file: {ex.Message}"
-    End Function
-
-    Private Shared Function Describe(warnings As PpfWarnings, undoing As Boolean) As String
-        Dim lines As New List(Of String)
-        If warnings.HasFlag(PpfWarnings.SizeMismatch) Then lines.Add("• Ukuran image beda dari yang diminta patch.")
-        If warnings.HasFlag(PpfWarnings.BlockMismatch) Then
-            lines.Add(If(undoing, "• Hasilnya tidak cocok dengan game asli yang dicatat patch.",
-                         "• Isi image tidak cocok. Mungkin beda versi atau region, atau sudah di-patch."))
-        End If
-        If warnings.HasFlag(PpfWarnings.WritesPastEnd) Then lines.Add("• Patch menulis melewati akhir image.")
-        Return String.Join(Environment.NewLine, lines)
+        Dim formatError = TryCast(ex, PpfFormatException)
+        If formatError IsNot Nothing Then Return Texts.DamagedPatch(Path.GetFileName(formatError.PatchPath))
+        If TypeOf ex Is FileNotFoundException Then Return Texts.FileMissing
+        If TypeOf ex Is DirectoryNotFoundException Then Return Texts.FolderMissing
+        If TypeOf ex Is UnauthorizedAccessException Then Return Texts.NoPermission
+        Return Texts.FileError(ex.Message)
     End Function
 End Class

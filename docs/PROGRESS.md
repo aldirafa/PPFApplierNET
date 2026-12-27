@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 27 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). [v0.1.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.1.0) sudah dirilis. Berikutnya: pilih fitur untuk versi berikutnya.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). [v0.1.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.1.0) sudah dirilis. Tahap 4 (v0.2.0) selesai dibuat dan dites, tinggal di-push dan dirilis.
 
 ## Tahapan
 
@@ -45,10 +45,13 @@ Terakhir diperbarui: 27 Desember 2026
 - [x] Workflow release: `.app` otomatis dilampirkan saat release di-publish
 - [x] Rilis pertama (v0.1.0) di GitHub, 27 Desember 2026
 
-### Ide berikutnya
+### Tahap 4: Versi 0.2.0 (tinggal rilis)
 
-- [ ] Pasang beberapa patch berurutan sekaligus
-- [ ] Buat file `.cue` untuk hasil patch
+- [x] Pasang beberapa patch berurutan sekaligus
+- [x] Buat file `.cue` untuk hasil patch
+- [x] Bahasa Inggris dan Indonesia, mengikuti bahasa macOS
+- [x] Uji dengan Final Fantasy Tactics
+- [ ] Rilis v0.2.0 di GitHub
 
 ## Peta project
 
@@ -68,13 +71,16 @@ Di dalam Core:
 
 - `PpfPatch.vb` membaca file patch.
 - `PpfApplier.vb` berisi `Check`, `Apply`, dan `Undo`.
+- `CueSheet.vb` membuat `.cue` untuk hasil patch.
 - `PpfTypes.vb` berisi tipe data, peringatan, dan jenis error.
 
 Di dalam aplikasi:
 
 - `MainWindow.axaml` berisi tampilan.
 - `MainWindow.axaml.vb` menghubungkan tombol, dialog file, dan drag-and-drop.
-- `MainViewModel.vb` berisi perilaku dan teks pesan, tanpa menyentuh kontrol.
+- `MainViewModel.vb` berisi perilaku, tanpa menyentuh kontrol.
+- `PatchItem.vb` berisi satu baris di daftar patch.
+- `Texts.vb` berisi semua teks dalam dua bahasa.
 
 ## Uji game sungguhan
 
@@ -87,6 +93,8 @@ Di dalam aplikasi:
 | Utama, lalu TLW_Movies | keduanya | sekitar 7 detik | Sama persis |
 
 Hasil gabungan juga sama persis dengan salinan yang sebelumnya di-patch di luar project ini.
+
+27 Desember 2026: kedua patch dipasang sekali jalan dalam sekitar 4 detik. Hasilnya sama persis dengan salinan itu, dan `.cue` pasangannya dibuat dengan benar.
 
 Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz, dan undo. Kedua patch di atas tidak memakainya. Hasilnya juga belum dimainkan di emulator.
 
@@ -104,7 +112,10 @@ Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz
 | Patch tidak cocok ditolak, kecuali `ignoreWarnings:=True` | Pengganti pertanyaan "continue? (y/n)" yang tidak terlihat di GUI |
 | Saat undo, blok validasi dicek pada hasilnya | Blok itu berasal dari image asli, bukan yang sudah di-patch |
 | Nama hasil otomatis `Nama (patched)` dan bisa diganti | Bisa langsung jalan dan tidak bentrok dengan file lain |
-| Teks aplikasi berbahasa Indonesia | Pilihan awal, bisa diganti |
+| Teks mengikuti bahasa macOS: Indonesia, selain itu Inggris | README dan wiki berbahasa Inggris, jadi pengguna luar juga terbantu |
+| Patch lanjutan boleh cocok dengan image asli atau hasil patch sebelumnya | Pembuat patch bisa memakai salah satunya, jadi tidak ada alarm palsu |
+| `.cue` disalin dari milik image asli, bukan dibuat dari nol | Susunan track-nya pasti sama |
+| `.cue` tidak dibuat kalau file track lain tidak ada di folder hasil | `.cue`-nya tidak akan bisa dibuka |
 | Runtime .NET ikut dibungkus di `.app` | Pengguna tidak perlu memasang .NET. Gantinya, ukurannya sekitar 109 MB |
 | Versi rilis diambil dari tag | Tidak perlu mengubah file project setiap rilis |
 | Belum dinotarisasi | Butuh akun Apple Developer berbayar. README menjelaskan cara membukanya |
@@ -120,7 +131,7 @@ Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz
 ## Batasan yang diketahui
 
 - Undo berjalan dari record pertama ke terakhir, sama seperti versi C. Kalau ada record yang bertumpuk, hasilnya bisa tidak kembali persis ke asli.
-- File `.cue` tidak ikut dibuat. Isinya menyebut nama `.bin` lama, jadi perlu disalin dan diubah sendiri untuk file hasil.
+- Undo hanya untuk satu patch sekali jalan.
 - Penyalinan image di awal belum bisa dihentikan di tengah; tombol Hentikan berlaku setelah penyalinan selesai.
 - `.app` hanya ditandatangani ad hoc dan belum dinotarisasi Apple. Di Mac sendiri langsung jalan, tapi di Mac orang lain akan ditahan Gatekeeper setelah diunduh. Solusi resminya butuh akun Apple Developer berbayar.
 - `.app` hanya untuk Apple Silicon, minimal macOS 14.

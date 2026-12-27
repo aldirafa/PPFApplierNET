@@ -40,6 +40,9 @@ End Class
 Public Class PpfFormatException
     Inherits Exception
 
+    ''' <summary>File patch yang bermasalah, kalau diketahui.</summary>
+    Public Property PatchPath As String
+
     Public Sub New(message As String)
         MyBase.New(message)
     End Sub
@@ -50,9 +53,11 @@ Public Class PpfValidationException
     Inherits Exception
 
     Public ReadOnly Property Warnings As PpfWarnings
+    Public ReadOnly Property PatchPath As String
 
-    Public Sub New(warnings As PpfWarnings)
+    Public Sub New(warnings As PpfWarnings, patchPath As String)
         MyBase.New($"The patch does not match this image: {warnings}.")
         Me.Warnings = warnings
+        Me.PatchPath = patchPath
     End Sub
 End Class
