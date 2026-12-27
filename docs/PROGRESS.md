@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 27 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). Berikutnya: coba manual lewat jendela, lalu rilis pertama.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). [v0.1.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.1.0) sudah dirilis. Berikutnya: pilih fitur untuk versi berikutnya.
 
 ## Tahapan
 
@@ -32,9 +32,10 @@ Terakhir diperbarui: 27 Desember 2026
 - [x] Undo
 - [x] Tes otomatis untuk alur jendela
 - [x] Dialog pilih file terbuka dan menyaring jenis file
-- [ ] Coba manual: pilih file sampai selesai, tarik file ke jendela, dan Buka folder
+- [x] Pasang patch lewat jendela dengan Final Fantasy Tactics: hasilnya sama persis dengan versi C
+- [ ] Pastikan tarik file ke jendela dan Buka folder berfungsi
 
-### Tahap 3: Rilis (sedang jalan)
+### Tahap 3: Rilis (selesai)
 
 - [x] Bungkus jadi `.app` Arm64 dengan `scripts/build-app.sh`
 - [x] Ikon
@@ -42,7 +43,12 @@ Terakhir diperbarui: 27 Desember 2026
 - [x] README baru, wiki di `docs/wiki`, dan CI
 - [x] Repo publik di GitHub, About, dan wiki
 - [x] Workflow release: `.app` otomatis dilampirkan saat release di-publish
-- [ ] Rilis pertama (v0.1.0) di GitHub
+- [x] Rilis pertama (v0.1.0) di GitHub, 27 Desember 2026
+
+### Ide berikutnya
+
+- [ ] Pasang beberapa patch berurutan sekaligus
+- [ ] Buat file `.cue` untuk hasil patch
 
 ## Peta project
 
