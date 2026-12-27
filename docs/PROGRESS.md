@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 27 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). Versi terbaru: [v0.2.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.2.0). Berikutnya: mainkan hasil patch di emulator, lalu cek tarik file dan Buka folder.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). Versi terbaru: [v0.2.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.2.0). Sejauh ini aman dipakai. Berikutnya: perbaikan kalau ada masalah.
 
 ## Tahapan
 
@@ -52,7 +52,7 @@ Terakhir diperbarui: 27 Desember 2026
 - [x] Bahasa Inggris dan Indonesia, mengikuti bahasa macOS
 - [x] Uji dengan Final Fantasy Tactics
 - [x] Rilis v0.2.0 di GitHub, 27 Desember 2026
-- [ ] Mainkan hasil patch di emulator lewat `.cue` yang dibuat
+- [x] Mainkan hasil patch di emulator: sejauh ini aman
 
 ## Peta project
 
@@ -97,7 +97,7 @@ Hasil gabungan juga sama persis dengan salinan yang sebelumnya di-patch di luar 
 
 27 Desember 2026: kedua patch dipasang sekali jalan dalam sekitar 4 detik. Hasilnya sama persis dengan salinan itu, dan `.cue` pasangannya dibuat dengan benar.
 
-Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz, dan undo. Kedua patch di atas tidak memakainya. Hasilnya juga belum dimainkan di emulator.
+Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz, dan undo. Kedua patch di atas tidak memakainya.
 
 ## Pelajaran
 
