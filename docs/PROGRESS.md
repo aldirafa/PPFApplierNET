@@ -2,7 +2,7 @@
 
 Terakhir diperbarui: 27 Desember 2026
 
-**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). [v0.1.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.1.0) sudah dirilis. Tahap 4 (v0.2.0) selesai dibuat dan dites, tinggal di-push dan dirilis.
+**Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). Versi terbaru: [v0.2.0](https://github.com/aldirafa/PPFApplierNET/releases/tag/v0.2.0). Berikutnya: mainkan hasil patch di emulator, lalu cek tarik file dan Buka folder.
 
 ## Tahapan
 
@@ -45,13 +45,14 @@ Terakhir diperbarui: 27 Desember 2026
 - [x] Workflow release: `.app` otomatis dilampirkan saat release di-publish
 - [x] Rilis pertama (v0.1.0) di GitHub, 27 Desember 2026
 
-### Tahap 4: Versi 0.2.0 (tinggal rilis)
+### Tahap 4: Versi 0.2.0 (selesai)
 
 - [x] Pasang beberapa patch berurutan sekaligus
 - [x] Buat file `.cue` untuk hasil patch
 - [x] Bahasa Inggris dan Indonesia, mengikuti bahasa macOS
 - [x] Uji dengan Final Fantasy Tactics
-- [ ] Rilis v0.2.0 di GitHub
+- [x] Rilis v0.2.0 di GitHub, 27 Desember 2026
+- [ ] Mainkan hasil patch di emulator lewat `.cue` yang dibuat
 
 ## Peta project
 
@@ -101,6 +102,7 @@ Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz
 ## Pelajaran
 
 - **CI hijau palsu (26 Desember 2026):** `build-app.sh` gagal di GitHub, tapi job-nya tetap hijau. Bash 3.2 bawaan macOS membaca `$VERSION…` sebagai nama variabel lain, lalu `trap ... EXIT` mengubah error itu menjadi sukses. Sekarang `trap` tidak dipakai, dan CI memeriksa bahwa `.app` benar-benar ada.
+- **Tes yang kadang gagal (27 Desember 2026):** tes menutup jendela mengira patch pasti masih diproses setelah tombol diklik, padahal patch kecil bisa sudah selesai. Sekarang jendela ditutup tepat saat proses dimulai. Aplikasinya sendiri tidak bermasalah.
 
 ## Keputusan
 

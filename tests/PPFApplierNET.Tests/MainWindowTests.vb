@@ -139,11 +139,19 @@ Public Class MainWindowTests
                 Dim closed = False
                 AddHandler window.Closed, Sub() closed = True
 
+                ' Ditutup tepat saat proses dimulai. Memeriksa setelah klik bisa telat, karena patch kecil cepat selesai.
+                Dim wasHeld = False
+                AddHandler model.PropertyChanged,
+                    Sub()
+                        If wasHeld OrElse Not model.IsBusy Then Return
+                        window.Close()
+                        wasHeld = Not closed
+                    End Sub
+
                 Find(Of Button)(window, "StartButton").RaiseEvent(New RoutedEventArgs(Button.ClickEvent))
-                Assert.True(model.IsBusy)
-                window.Close()
-                Assert.False(closed) ' ditahan sampai proses berhenti
                 Await WaitUntil(Function() closed)
+                Assert.True(wasHeld) ' ditahan sampai proses berhenti
+                Assert.False(File.Exists(model.OutputPath))
                 Assert.False(model.IsBusy)
                 Assert.Empty(Directory.GetFiles(ws.Folder, "*.ppftmp"))
             End Function)
