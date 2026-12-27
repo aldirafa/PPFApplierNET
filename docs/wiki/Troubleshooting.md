@@ -25,4 +25,10 @@ Many PPF 3.0 patches contain no check at all. No warning does not prove that the
 
 ## macOS blocks the app
 
-The app is not notarized by Apple. A copy you build yourself opens normally. A copy downloaded from the internet is blocked at first; building from source avoids this.
+The app is not notarized by Apple. A copy you build yourself opens normally, but a downloaded copy is blocked the first time.
+
+1. Try to open the app once, then close the message.
+2. Open **System Settings > Privacy & Security** and scroll to **Security**.
+3. Next to the message about PPFApplierNET, click **Open Anyway** and confirm.
+
+Only do this for a copy downloaded from the [releases page](https://github.com/aldirafa/PPFApplierNET/releases).

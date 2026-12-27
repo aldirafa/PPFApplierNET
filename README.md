@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/aldirafa/PPFApplierNET/releases/latest"><img src="https://img.shields.io/github/v/release/aldirafa/PPFApplierNET?label=download&color=2B4C7E" alt="Latest release"></a>
   <a href="https://github.com/aldirafa/PPFApplierNET/actions/workflows/ci.yml"><img src="https://github.com/aldirafa/PPFApplierNET/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/macOS_14+-Apple_Silicon-2B4C7E" alt="Platform: macOS 14 or later on Apple Silicon">
   <a href="https://github.com/aldirafa/PPFApplierNET/wiki"><img src="https://img.shields.io/badge/docs-wiki-2B4C7E" alt="Wiki"></a>
@@ -31,13 +32,17 @@ The interface is in Indonesian. The [wiki](https://github.com/aldirafa/PPFApplie
 
 ## Get the app
 
-There is no download yet, so build it yourself. You need a Mac with Apple Silicon and the [.NET 11 SDK](https://dotnet.microsoft.com/download).
+You need a Mac with Apple Silicon and macOS 14 or later.
+
+1. Download the `.zip` from the [latest release](https://github.com/aldirafa/PPFApplierNET/releases/latest) and unzip it.
+2. Drag **PPFApplierNET** to Applications and open it.
+3. The first time, macOS blocks the app because it is not notarized by Apple. To allow it, open **System Settings > Privacy & Security** and click **Open Anyway**.
+
+To build it yourself instead, install the [.NET 11 SDK](https://dotnet.microsoft.com/download) and run this. The result is `dist/PPFApplierNET.app`.
 
 ```bash
 ./scripts/build-app.sh
 ```
-
-This creates `dist/PPFApplierNET.app`. Drag it to Applications and open it. The app includes .NET, so the SDK is only needed for building.
 
 ## Tested against the original
 
@@ -53,7 +58,6 @@ The comparison tests need a C compiler and are skipped without one.
 
 - Real-game testing covers PPF 3.0 only. PPF 1.0, PPF 2.0 and undo are tested with generated patches.
 - `.cue` files are not updated. See [Playing the result](https://github.com/aldirafa/PPFApplierNET/wiki/Using-the-App#playing-the-result).
-- The app is not notarized by Apple, so macOS blocks a copy downloaded from the internet.
 
 ## Credits
 

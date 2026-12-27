@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 26 Desember 2026
+Terakhir diperbarui: 27 Desember 2026
 
 **Posisi sekarang:** Tahap 2 selesai dan core terbukti dengan game sungguhan. `.app` Arm64 sudah bisa dibuat. Repo sudah publik di [GitHub](https://github.com/aldirafa/PPFApplierNET). Berikutnya: coba manual lewat jendela, lalu rilis pertama.
 
@@ -41,8 +41,8 @@ Terakhir diperbarui: 26 Desember 2026
 - [x] Lisensi: MIT
 - [x] README baru, wiki di `docs/wiki`, dan CI
 - [x] Repo publik di GitHub, About, dan wiki
+- [x] Workflow release: `.app` otomatis dilampirkan saat release di-publish
 - [ ] Rilis pertama (v0.1.0) di GitHub
-- [ ] Putuskan cara membagikan ke orang lain (lihat "Batasan yang diketahui")
 
 ## Peta project
 
@@ -54,7 +54,7 @@ Terakhir diperbarui: 26 Desember 2026
 | `tests/PPFApplierNET.Tests` | Tes GUI tanpa layar |
 | `assets` | Ikon: `AppIcon.svg` sumbernya, `AppIcon.icns` yang dipakai macOS |
 | `docs/wiki` | Isi wiki GitHub, disalin otomatis setelah push |
-| `.github` | CI, sinkronisasi wiki, dan tombol Sponsor |
+| `.github` | CI, release, sinkronisasi wiki, dan tombol Sponsor |
 | `scripts/build-app.sh` | Membuat `dist/PPFApplierNET.app` |
 | `tests/reference` | Kode C asli sebagai pembanding |
 
@@ -84,6 +84,10 @@ Hasil gabungan juga sama persis dengan salinan yang sebelumnya di-patch di luar 
 
 Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz, dan undo. Kedua patch di atas tidak memakainya. Hasilnya juga belum dimainkan di emulator.
 
+## Pelajaran
+
+- **CI hijau palsu (26 Desember 2026):** `build-app.sh` gagal di GitHub, tapi job-nya tetap hijau. Bash 3.2 bawaan macOS membaca `$VERSION…` sebagai nama variabel lain, lalu `trap ... EXIT` mengubah error itu menjadi sukses. Sekarang `trap` tidak dipakai, dan CI memeriksa bahwa `.app` benar-benar ada.
+
 ## Keputusan
 
 | Keputusan | Alasan |
@@ -96,6 +100,8 @@ Yang belum teruji dengan patch sungguhan: PPF1, PPF2, blok validasi, file_id.diz
 | Nama hasil otomatis `Nama (patched)` dan bisa diganti | Bisa langsung jalan dan tidak bentrok dengan file lain |
 | Teks aplikasi berbahasa Indonesia | Pilihan awal, bisa diganti |
 | Runtime .NET ikut dibungkus di `.app` | Pengguna tidak perlu memasang .NET. Gantinya, ukurannya sekitar 109 MB |
+| Versi rilis diambil dari tag | Tidak perlu mengubah file project setiap rilis |
+| Belum dinotarisasi | Butuh akun Apple Developer berbayar. README menjelaskan cara membukanya |
 | Core dipisah dari GUI | Bisa dites tanpa membuka jendela |
 
 ## Bug kode C asli yang tidak ikut diport

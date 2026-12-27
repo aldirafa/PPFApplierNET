@@ -38,6 +38,8 @@ End If
 - An existing output file is never overwritten.
 - Both methods accept an `IProgress(Of Double)` and a `CancellationToken`.
 
-## Mac app version
+## Releasing
 
-Set `<Version>` in `src/PPFApplierNET/PPFApplierNET.vbproj` before building.
+Publish a release on GitHub with a new tag such as `v1.2.3`. The Release workflow runs the tests, builds the app with that version, and attaches `PPFApplierNET-1.2.3-macos-arm64.zip` to the release a few minutes later. If the workflow fails, the release stays up without the file.
+
+Local builds use `<Version>` in `src/PPFApplierNET/PPFApplierNET.vbproj`. To choose another version, pass it to the script: `./scripts/build-app.sh 1.2.3`.

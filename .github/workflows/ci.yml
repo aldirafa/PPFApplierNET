@@ -36,3 +36,4 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - run: ./scripts/build-app.sh
+      - run: codesign --verify --deep --strict dist/PPFApplierNET.app

@@ -1,0 +1,41 @@
+# Builds the Mac app when a release is published on GitHub, and attaches it to that release.
+# The version comes from the tag: v1.2.3 builds version 1.2.3.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # to attach the file to the release
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Read the version from the tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::The tag must look like v1.2.3 or v1.2.3-beta.1, but it is '$TAG'."
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet test PPFApplierNET.slnx -c Release
+      - run: ./scripts/build-app.sh "$VERSION"
+      - name: Attach the app to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="PPFApplierNET-$VERSION-macos-arm64.zip"
+          ditto -c -k --keepParent dist/PPFApplierNET.app "$ZIP"
+          gh release upload "$TAG" "$ZIP" --clobber
